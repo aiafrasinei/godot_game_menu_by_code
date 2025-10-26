@@ -3,7 +3,7 @@ extends Node2D
 var logo_tex
 var menu_tex
 var pop
-var fullsceen = true
+var fullscreen = true
 var sound
 var vsync = false
 var ob
@@ -115,7 +115,6 @@ func _ready():
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	fullscreen.button_pressed = true
 	fullscreen = true
-	get_viewport().size = current_viewport_size
 	
 	screen_halfx = get_viewport().size.x/2
 	screen_halfy = get_viewport().size.y/2
@@ -210,8 +209,8 @@ func _handle_sound():
 		AudioServer.set_bus_mute(0, AudioServer.is_bus_mute(0))
 		
 func _handle_fullscreen():
-	fullsceen = !fullsceen
-	if fullsceen == true:
+	fullscreen = !fullscreen
+	if fullscreen == true:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
