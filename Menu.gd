@@ -1,26 +1,29 @@
 extends Node2D
 
-var font
 var logo_tex
 var menu_tex
 var pop
-var fullsceen = false
+var fullsceen = true
+var sound
 var vsync = false
 var ob
 var screen_halfx
 var screen_halfy
+var back
+var current_viewport_size
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
-	font = load("res://fonts/OpenSans_Condensed-Regular.ttf")
 	logo_tex = load("res://texs/icon.svg")
 	menu_tex = load("res://texs/back.png")
+	
+	current_viewport_size = get_viewport().size
 	
 	screen_halfx = get_viewport().size.x/2
 	screen_halfy = get_viewport().size.y/2
 	
 	# background texture
-	var back = TextureRect.new()
+	back = TextureRect.new()
 	back.set_position(Vector2(0, 0))
 	back.set_size(Vector2(get_viewport().size.x, get_viewport().size.y))
 	back.texture = menu_tex
@@ -80,9 +83,14 @@ func _ready():
 	vflowcont_settings.set_position(Vector2(10, 10))
 	
 	ob = OptionButton.new()
+	ob.add_item("Desktop resolution")
 	ob.add_item("1280x720")
 	ob.add_item("1600x920")
 	ob.add_item("1920x1080")
+	ob.add_item("2560x1440")
+	ob.add_item("3840x2160")
+	
+	ob.select(0)
 	
 	ob.connect("item_selected", self._handle_resolution_change)
 	
@@ -90,10 +98,27 @@ func _ready():
 	fullscreen.connect("pressed", self._handle_fullscreen)
 	fullscreen.text = "fullscreen"
 	
+	sound = CheckBox.new()
+	sound.connect("pressed", self._handle_sound)
+	sound.text = "Sound"
+	sound.button_pressed = true
+	
 	vflowcont_settings.add_child(ob)
 	vflowcont_settings.add_child(fullscreen)
+	vflowcont_settings.add_child(sound)
 	
 	tabcont.get_tab_control(1).add_child(vflowcont_settings)
+	
+	DisplayServer.window_set_size(Vector2i(DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y))
+	get_viewport().size = Vector2i(DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y)
+	current_viewport_size = get_viewport().size
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	fullscreen.button_pressed = true
+	fullscreen = true
+	get_viewport().size = current_viewport_size
+	
+	screen_halfx = get_viewport().size.x/2
+	screen_halfy = get_viewport().size.y/2
 	
 	# help
 	var vflowcont_help = HFlowContainer.new()
@@ -147,27 +172,52 @@ pass
 
 func _handle_resolution_change(selected):
 	var selection = ob.get_item_text(selected)
-	if selection == "1920x1080":
+	if selection == "3840x2160":
+		DisplayServer.window_set_size(Vector2i(3840, 2160))
+		get_viewport().size = Vector2i(3840, 2160)
+		current_viewport_size = get_viewport().size
+	elif selection == "12560x1440":
+		DisplayServer.window_set_size(Vector2i(12560, 1440))
+		get_viewport().size = Vector2i(12560, 1440)
+		current_viewport_size = get_viewport().size
+	elif selection == "1920x1080":
 		DisplayServer.window_set_size(Vector2i(1920, 1080))
 		get_viewport().size = Vector2i(1920, 1080)
+		current_viewport_size = get_viewport().size
 	elif selection == "1600x920":
 		DisplayServer.window_set_size(Vector2i(1600, 920))
 		get_viewport().size = Vector2i(1600, 920)
+		current_viewport_size = get_viewport().size
 	elif selection == "1280x720":
 		DisplayServer.window_set_size(Vector2i(1280, 720))
 		get_viewport().size = Vector2i(1280, 720)
+		current_viewport_size = get_viewport().size
+	elif selection == "Desktop resolution":
+		DisplayServer.window_set_size(Vector2i(DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y))
+		get_viewport().size = Vector2i(DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y)
+		current_viewport_size = get_viewport().size
 		
 	screen_halfx = get_viewport().size.x/2
 	screen_halfy = get_viewport().size.y/2
+	back.set_size(Vector2(get_viewport().size.x, get_viewport().size.y))
 pass
 
+func _handle_sound():
+	sound = !sound
+	if sound == false:
+		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
+	else:
+		AudioServer.set_bus_mute(0, AudioServer.is_bus_mute(0))
+		
 func _handle_fullscreen():
 	fullsceen = !fullsceen
 	if fullsceen == true:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		
+	get_viewport().size = current_viewport_size
+	
 	screen_halfx = get_viewport().size.x/2
 	screen_halfy = get_viewport().size.y/2
 pass
-
