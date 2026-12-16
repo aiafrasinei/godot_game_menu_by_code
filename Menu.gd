@@ -24,10 +24,14 @@ func _ready():
 	
 	# background texture
 	back = TextureRect.new()
-	back.set_position(Vector2(0, 0))
-	back.set_size(Vector2(get_viewport().size.x, get_viewport().size.y))
 	back.texture = menu_tex
+	back.position = Vector2.ZERO
+	back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(back)
+	
+	get_viewport().size_changed.connect(_on_viewport_resized)
+	_on_viewport_resized()
 	
 	# tab container and panels
 	var psize = 400
@@ -79,7 +83,7 @@ func _ready():
 	tabcont.get_tab_control(0).add_child(vflowcont_main)
 	
 	# settings
-	var vflowcont_settings = HFlowContainer.new()
+	var vflowcont_settings = VBoxContainer.new()
 	vflowcont_settings.set_position(Vector2(10, 10))
 	
 	ob = OptionButton.new()
@@ -96,7 +100,7 @@ func _ready():
 	
 	var fullscreen = CheckBox.new()
 	fullscreen.connect("pressed", self._handle_fullscreen)
-	fullscreen.text = "fullscreen"
+	fullscreen.text = "Fullscreen"
 	
 	sound = CheckBox.new()
 	sound.connect("pressed", self._handle_sound)
@@ -207,16 +211,22 @@ func _handle_sound():
 		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
 	else:
 		AudioServer.set_bus_mute(0, AudioServer.is_bus_mute(0))
+
+func _on_viewport_resized():
+	var vp_size := get_viewport().get_visible_rect().size
+	current_viewport_size = Vector2i(vp_size)
+	screen_halfx = vp_size.x / 2.0
+	screen_halfy = vp_size.y / 2.0
+	if back:
+		back.size = vp_size
+	if pop:
+		pop.position = Vector2(screen_halfx, screen_halfy)
 		
 func _handle_fullscreen():
 	fullscreen = !fullscreen
-	if fullscreen == true:
+	if fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		
-	get_viewport().size = current_viewport_size
-	
-	screen_halfx = get_viewport().size.x/2
-	screen_halfy = get_viewport().size.y/2
+		DisplayServer.window_set_size(current_viewport_size)
 pass
